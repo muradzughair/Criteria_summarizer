@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>BTEC task splitter</title>
+<meta name="claude:search" content="A study tool that turns a BTEC assignment brief into small tasks. A student uploads or pastes the brief, checks the P, M and D criteria it found, then ticks off short steps and sees what is left for Pass, Merit and Distinction. Bold yellow highlighter look with a grade staircase. Also known as an assignment planner, checklist or criteria tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17160f);--ink:light-dark(#1a1914,#f4f1e4);--soft:light-dark(#5d5a4d,#b5b09c);--line:light-dark(#dedbd0,#3d3a2c);--field:light-dark(#f6f5ef,#232117);--y:#ffe03d;--yk:#1a1914;--b:light-dark(#1f45d8,#9db2ff);--bk:light-dark(#fff,#10163a);--red:light-dark(#b3261e,#ffaaa2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+
+/* Base */
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,52px) max(5vw,18px)}.band+.band{padding-top:clamp(20px,3vw,36px)}
+.in{max-width:1040px;margin:auto}
+h1{font-size:clamp(34px,5.4vw,58px);line-height:1.02;font-weight:800;letter-spacing:-.03em;margin:0 0 14px;text-wrap:balance;overflow-wrap:anywhere}
+h2{font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.015em;margin:0 0 16px}
+h3{font-size:21px;line-height:1.3;font-weight:700;letter-spacing:-.005em;margin:0;max-width:60ch;text-wrap:pretty;overflow-wrap:anywhere}
+p{margin:0 0 12px;max-width:62ch}ul{list-style:none;margin:0;padding:0}
+.note{color:var(--soft);font-size:15px}.gap{margin-top:20px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.err{color:var(--red);font-weight:700;margin:16px 0}.err:empty{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}.top :focus-visible{outline-color:var(--yk)}
+
+/* Buttons and fields */
+button,.btn{font:inherit;font-weight:700;min-height:46px;padding:9px 20px;border-radius:6px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+button:hover{background:var(--field)}
+.main{background:var(--b);border-color:var(--b);color:var(--bk)}.main:hover{background:color-mix(in srgb,var(--b),var(--ink) 22%);border-color:transparent}
+.link{border:0;padding:9px 6px;color:var(--soft);font-weight:500;text-decoration:underline;text-underline-offset:3px}.link:hover{background:none;color:var(--ink)}
+.x{border:0;width:44px;min-height:44px;padding:0;color:var(--soft);flex:none}.x:hover{color:var(--red)}
+input:not([type=checkbox]),textarea{font:inherit;width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink)}
+::placeholder{color:var(--soft);opacity:1}
+textarea{resize:vertical;field-sizing:content;display:block}label{font-weight:700;display:block;margin-bottom:6px}
+
+/* Yellow header with the grade staircase standing on its bottom edge */
+.top{background:var(--y);color:var(--yk)}.top p{font-size:19px;line-height:1.45;max-width:44ch}
+.top .link{color:var(--yk)}.back{padding-left:0;margin-bottom:8px}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:end}
+.fields{gap:20px;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.step-band{padding-bottom:0}.step-band .lead{padding-bottom:clamp(20px,4vw,48px)}
+.stairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:3px}
+.stair{background:#fff;color:var(--yk);padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;position:relative;overflow:hidden}
+.stair:nth-child(1){min-height:140px}.stair:nth-child(2){min-height:205px}.stair:nth-child(3){min-height:270px}
+.small .stair:nth-child(1){min-height:100px}.small .stair:nth-child(2){min-height:140px}.small .stair:nth-child(3){min-height:180px}
+.small h1{font-size:clamp(30px,4vw,42px)}.small p{font-size:17px}
+.stair i{position:absolute;inset:auto 0 0;background:#b9c7ff}.stair b,.stair span{position:relative}
+.stair b{font-size:clamp(16px,2.4vw,23px);line-height:1.1;letter-spacing:-.01em}.stair span{font-size:14px;line-height:1.35}.stair strong{display:block}
+
+/* Progress count and bar */
+.count{display:grid;gap:6px;font-size:14px;line-height:1.2;color:var(--soft);font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--line);display:block}.bar i{display:block;height:100%;background:var(--b)}
+
+/* Home */
+.list{border-bottom:1.5px solid var(--line)}
+.list li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:8px 32px;align-items:center;border-top:1.5px solid var(--line);padding:16px 0}
+.list li:hover .open{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.list .open{display:block;text-align:left;border:0;padding:0;min-height:0;font-size:21px;line-height:1.3;background:none;overflow-wrap:anywhere}
+.list .open::after{content:"";position:absolute;inset:0}.list .open:focus-visible{outline:0}.list .open:focus-visible::after{outline:3px solid var(--b);outline-offset:2px}
+.ways{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px}.way{display:flex;flex-direction:column}
+.file{position:relative;overflow:hidden;flex:1;flex-direction:column;gap:4px;min-height:150px;font-size:19px;border:2px dashed var(--b);color:var(--b);background:color-mix(in srgb,var(--b) 6%,var(--bg))}
+.file:hover{background:color-mix(in srgb,var(--b) 12%,var(--bg))}.file small{font-size:15px;font-weight:400;color:var(--soft)}
+.file input:not([type=checkbox]){position:absolute;inset:0;opacity:0;cursor:pointer;height:100%}.file:focus-within{outline:3px solid var(--b);outline-offset:2px}
+#draft{min-height:220px;flex:1}.acts{justify-content:space-between;margin-top:16px}
+
+/* Check the criteria */
+.edits{margin-top:32px;border-bottom:1.5px solid var(--line);margin-bottom:16px}
+.edit{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:12px;align-items:start;padding:12px 0;border-top:1.5px solid var(--line)}
+.edit input:not([type=checkbox]){background:var(--y);color:var(--yk);border-color:var(--y);font-weight:800;text-align:center}
+.acts-start{margin-top:28px}
+
+/* Next task stays in view while you scroll */
+.band.next{background:var(--b);color:var(--bk);padding-block:14px;position:sticky;top:0;z-index:2}
+.next .in{display:flex;gap:12px 24px;align-items:center;justify-content:space-between}.next .in>div{flex:1}
+.next p{margin:0;font-size:20px;line-height:1.3;font-weight:700;max-width:none;overflow-wrap:anywhere}.next small{font-size:15px}
+.next button{background:var(--bk);border-color:var(--bk);color:var(--b);flex:none}.next button:hover{background:color-mix(in srgb,var(--bk),var(--b) 14%)}.next :focus-visible{outline-color:var(--bk)}
+
+/* Criteria and tasks */
+.crit{border-top:2px solid var(--ink);padding:24px 0 36px;display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 36px}
+.code{display:grid;gap:14px;align-self:start;position:sticky;top:104px}
+mark{background:var(--y);color:var(--yk);font-weight:800;font-size:30px;line-height:1;letter-spacing:-.02em;padding:8px 10px;justify-self:start}
+.full h3{color:var(--soft)}
+.word{color:var(--soft);font-size:16px;margin:8px 0 0}.word b{color:var(--ink)}
+.steps{margin-top:14px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--line)}
+.step label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:14px;font-weight:400;margin:0;padding:11px 0;cursor:pointer;overflow-wrap:anywhere}
+.step input{width:24px;height:24px;margin:1px 0 0;accent-color:var(--b);cursor:pointer}
+.step.done label span{text-decoration:line-through;text-decoration-thickness:1px;color:var(--soft)}
+.step.now label span{justify-self:start;font-weight:700;background:var(--y);color:var(--yk);padding:0 8px;margin-left:-8px}
+.add{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.add input:not([type=checkbox]){border-color:transparent;padding-left:38px;background:none}
+.add::before,.add::after{content:"";position:absolute;left:5px;top:22px;width:14px;height:2px;background:var(--soft);pointer-events:none}.add::after{transform:rotate(90deg)}
+.add input:not([type=checkbox]):hover{background:var(--field)}.add input:not([type=checkbox]):focus,.add input:not([type=checkbox]):not(:placeholder-shown){border-color:var(--soft)}
+.add:not(:focus-within) input:placeholder-shown+button{visibility:hidden}
+.foot{justify-content:space-between;margin-top:20px}
+
+/* Undo message */
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;max-width:420px;z-index:3;background:var(--ink);color:var(--bg);border-radius:6px;padding:8px 8px 8px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}#toast[hidden]{display:none}
+#toast button{color:var(--bg);border-color:transparent;text-decoration:underline;text-underline-offset:3px}#toast button:hover{background:none}#toast :focus-visible{outline-color:var(--bg)}
+
+@media(max-width:760px){
+.two,.ways{grid-template-columns:minmax(0,1fr)}.step-band .lead{padding-bottom:0}.fields{gap:16px}
+.stair{padding:10px}.stair:nth-child(1){min-height:112px}.stair:nth-child(2){min-height:150px}.stair:nth-child(3){min-height:188px}
+.file{min-height:110px}#draft{min-height:160px}}
+@media(max-width:560px){
+h3{font-size:19px}.list li{grid-template-columns:minmax(0,1fr)}
+.acts button,.acts-start .main{width:100%}.acts .main{order:-1}
+.crit{grid-template-columns:minmax(0,1fr);gap:14px;padding:20px 0 28px}
+.code{position:static;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px}mark{font-size:24px}
+.edit{grid-template-columns:76px 1fr}.edit textarea{grid-column:1/-1;grid-row:2}.edit .x{justify-self:end}
+.next p{font-size:17px}.next button{padding-inline:14px}}
+
+/* Summary of the brief */
+.about{margin-bottom:20px}
+.about .row{justify-content:space-between}.about h2{margin:0}
+.facts{columns:2;column-gap:56px;margin-top:20px}.facts section{break-inside:avoid;padding-bottom:24px}
+.facts h3{font-size:18px;margin-bottom:6px}.facts li{padding:3px 0 3px 18px;position:relative;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+.facts li::before{content:"";position:absolute;left:0;top:12px;width:8px;height:3px;background:var(--b)}
+body.drag .file{outline:4px solid var(--b);outline-offset:3px}
+@media(max-width:760px){.facts{columns:1}}
+</style></head><body>
+<main id="app"></main>
+<div id="toast" role="status" hidden></div>
+<script src="parser.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), app=$('#app'), KEY='btec-splitter-v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const id=()=>Math.random().toString(36).slice(2,10);
+const NAMES={P:'Pass',M:'Merit',D:'Distinction'}, ORDER='PMD';
+let S={list:[],view:'home',open:null,draft:'',review:null}, msg='', canSave=true, undo=null, timer;
+
+const EXAMPLE=`Unit Number and Title: Example unit, Computer Networks
+Assignment Title: Network design for a small clinic
+Submission Date:
+
+Learning Outcomes and Assessment Criteria
+P1 Discuss the benefits and constraints of different network types.
+P2 Explain the main hardware and software components of a network.
+P3 Design a network for the clinic that meets the user requirements.
+M1 Compare two network topologies and justify the best choice for the clinic.
+D1 Critically evaluate the final design and recommend improvements.`;
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{canSave=false}}
+function merge(d){if(d&&Array.isArray(d.list))S={...S,...d}}
+const cur=()=>S.list.find(a=>a.id===S.open);
+const steps=a=>[...a.crit.flatMap(c=>c.steps.map(s=>({s,c}))),...a.final.map(s=>({s,c:null}))];
+const sortCrit=l=>l.sort((a,b)=>ORDER.indexOf(a.code[0])-ORDER.indexOf(b.code[0])||a.code.slice(1)-b.code.slice(1));
+const finished=c=>c.steps.length>0&&c.steps.every(s=>s.done);
+function due(a){
+  if(!a.due)return'No due date set';
+  const [y,m,d]=a.due.split('-').map(Number),t=new Date(y,m-1,d),n=new Date(),days=Math.round((t-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
+  const on=t.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  return `Due ${on} (${days>1?days+' days left':days===1?'tomorrow':days===0?'today':'date has passed'})`;
+}
+const X='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const BACK='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const count=l=>{const d=l.filter(s=>s.done).length;return`<span class="count"><span>${d} of ${l.length}<span class="sr"> tasks done</span></span><span class="bar" aria-hidden="true"><i style="width:${l.length?d/l.length*100:0}%"></i></span></span>`};
+function stairs(a){
+  const text={P:'Meet every P criterion',M:'Meet every P and every M',D:'Meet every P, M and D'};
+  return `<div class="stairs">${[...ORDER].map((g,i)=>{
+    if(!a)return`<div class="stair"><b>${NAMES[g]}</b><span>${text[g]}</span></div>`;
+    if(!a.crit.some(c=>c.code[0]===g))return`<div class="stair"><b>${NAMES[g]}</b><span>No ${g} criteria in this brief</span></div>`;
+    const need=a.crit.filter(c=>ORDER.indexOf(c.code[0])<=i),all=need.flatMap(c=>c.steps),done=all.filter(s=>s.done).length,left=need.filter(c=>!finished(c)).map(c=>c.code);
+    return`<div class="stair"><i style="height:${all.length?done/all.length*100:0}%"></i><b>${NAMES[g]}</b><span><strong>${done} of ${all.length} tasks</strong>${left.length?'Still to do: '+esc(left.join(', ')):'All tasks done'}</span></div>`}).join('')}</div>`;
+}
+function home(){
+  return `<header class="band top step-band ${S.list.length?'small':''}"><div class="in two"><div class="lead"><h1>Turn your assignment brief into small tasks</h1><p>Add the brief for any BTEC course. You get a short list of steps for each criterion, and you can see what is left for each grade.</p></div>${stairs()}</div></header>
+  ${S.list.length?`<section class="band"><div class="in"><h2>Your assignments</h2><ul class="list">${S.list.map(a=>{const l=steps(a);return`<li><div><button class="open" data-do="open" data-id="${a.id}">${esc(a.title)}</button><span class="note">${esc(due(a))}</span></div>${count(l.map(x=>x.s))}</li>`}).join('')}</ul></div></section>`:''}
+  <section class="band"><div class="in"><h2>Add a brief</h2>
+  <div class="ways"><div class="way"><span class="btn file">Upload PDF or Word file<small>Choose a file or drop it here</small><input type="file" id="file" accept=".pdf,.docx,.txt" aria-label="Upload PDF or Word file"></span></div>
+  <div class="way"><label for="draft">Or paste the text of the brief</label><textarea id="draft" rows="8" placeholder="Include the assessment criteria: P1, P2, M1, D1 and so on">${esc(S.draft)}</textarea></div></div>
+  <p id="msg" class="err" role="alert">${esc(msg)}</p>
+  <div class="row acts"><button data-do="example">Try an example brief</button><button class="main" data-do="split">Find the criteria</button></div>
+  <p class="note gap">Your brief stays in this browser and is not uploaded anywhere. Your progress is saved on this device only.</p></div></section>`;
+}
+function review(){const r=S.review;
+  return `<header class="band top"><div class="in"><h1>Check the criteria</h1><p>${r.crit.some(c=>c.text)?`Found ${r.crit.length} ${r.crit.length===1?'criterion':'criteria'}. Compare them with your brief and fix anything that is wrong or missing.`:'No criteria like P1, M1 or D1 were found. Copy them from your brief here.'}</p></div></header>
+  <section class="band"><div class="in"><div class="two fields"><div><label for="r-title">Assignment name</label><input id="r-title" data-r="title" value="${esc(r.title)}"></div><div><label for="r-due">Due date (optional)</label><input id="r-due" type="date" data-r="due" value="${esc(r.due)}"></div></div>
+  <div class="edits">${r.crit.map((c,i)=>`<div class="edit"><input id="c-${i}" data-c="code" data-i="${i}" value="${esc(c.code)}" aria-label="Criterion code"><textarea id="t-${i}" data-c="text" data-i="${i}" rows="2" aria-label="Text of ${esc(c.code)}">${esc(c.text)}</textarea><button class="x" data-do="rdel" data-i="${i}" aria-label="Remove ${esc(c.code)}" title="Remove">${X}</button></div>`).join('')}</div>
+  <div class="row"><button data-do="radd">Add a criterion</button></div><p id="msg" class="err gap" role="alert">${esc(msg)}</p>
+  <div class="row acts-start"><button class="main" data-do="create">Make my tasks</button><button class="link" data-do="home">Cancel</button></div></div></section>`;
+}
+const stepRow=(s,next)=>`<li class="step ${s.done?'done':s.id===next?'now':''}"><label><input type="checkbox" id="s-${s.id}" data-step="${s.id}" ${s.done?'checked':''}><span>${esc(s.text)}</span></label><button class="x" data-do="sdel" data-id="${s.id}" aria-label="Remove task: ${esc(s.text)}" title="Remove task">${X}</button></li>`;
+const addRow=k=>`<form class="add" data-add="${k}"><input id="add-${k}" aria-label="Add your own task" placeholder="Add your own task"><button>Add</button></form>`;
+function about(a){return!a.about?.length?'':`<section class="about"><div class="row"><h2>Summary of the brief</h2><button class="link" id="sum" data-do="about" aria-expanded="${!a.hide}">${a.hide?'Show summary':'Hide summary'}</button></div>${a.hide?'':`<div class="facts">${a.about.map(s=>`<section><h3>${esc(s.title)}</h3><ul>${s.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>`).join('')}</div>`}</section>`}
+function assignment(){const a=cur(),n=steps(a).find(x=>!x.s.done),row=s=>stepRow(s,n?.s.id);
+  return `<header class="band top step-band"><div class="in"><button class="link back" data-do="home">${BACK}All assignments</button><div class="two"><div class="lead"><h1>${esc(a.title)}</h1><p>${esc(due(a))}</p></div>${stairs(a)}</div></div></header>
+  <section class="band next"><div class="in">${n?`<div><small>Next task${n.c?' for '+esc(n.c.code):''}</small><p>${esc(n.s.text)}</p></div><button id="tick" data-do="tick" data-id="${n.s.id}">Mark as done</button>`:'<p>Every task is done. Check the brief once more, then submit.</p>'}</div></section>
+  <section class="band"><div class="in">${about(a)}${a.crit.map(c=>`<article class="crit ${finished(c)?'full':''}"><div class="code"><mark>${esc(c.code)}</mark>${count(c.steps)}</div><div><h3>${esc(c.text)}</h3>${c.verbs.map(v=>VERBS[v]?`<p class="word"><b>${esc(v[0].toUpperCase()+v.slice(1))}</b> means: ${esc(VERBS[v].means)}</p>`:'').join('')}${c.notes?.length?`<p class="word"><b>Notes from the brief:</b> ${esc(c.notes.map(t=>/[.!?]$/.test(t)?t:t+'.').join(' '))}</p>`:''}<ul class="steps">${c.steps.map(row).join('')}</ul>${addRow(c.id)}</div></article>`).join('')}
+  <article class="crit"><div class="code"><mark>End</mark>${count(a.final)}</div><div><h3>Before you submit</h3><ul class="steps">${a.final.map(row).join('')}</ul>${addRow('final')}</div></article>
+  <p class="note">Finishing the tasks helps you cover each criterion. Your assessor decides the grade.</p>
+  <div class="row foot"><button data-do="edit">Edit name, date or criteria</button><button class="link" data-do="del">Delete this assignment</button></div></div></section>`;
+}
+function draw(top){
+  if(S.view==='assignment'&&!cur()||S.view==='review'&&!S.review)S.view='home';
+  const f=document.activeElement?.id;
+  app.innerHTML={home,review,assignment}[S.view]();save();
+  if(top)scrollTo(0,0);else if(f)document.getElementById(f)?.focus({preventScroll:true});
+}
+function go(v){msg='';S.view=v;draw(true)}
+function toast(t,back){undo=back;const e=$('#toast');e.innerHTML=`<span>${esc(t)}</span><button data-do="undo">Undo</button>`;e.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{e.hidden=true},8000)}
+function fail(t){msg=t;const e=$('#msg');if(e)e.textContent=t}
+function startReview(text){const r=parseBrief(text);if(!r.crit.length)r.crit=[{code:'P1',text:''}];S.review={...r,from:null};go('review')}
+function build(c){const p=makeSteps(c.text,c.brief);return{id:id(),code:c.code,text:c.text,brief:c.brief,notes:c.brief?.notes||[],verbs:p.verbs,steps:p.steps.map(text=>({id:id(),text,done:false}))}}
+function create(){const r=S.review,seen=new Set;
+  for(const c of r.crit){c.code=c.code.trim().toUpperCase().replace(/\s/g,'');c.text=c.text.trim();
+    if(!/^[PMD]\d{1,2}$/.test(c.code))return fail(`"${c.code}" is not a valid code. Use P, M or D and a number, such as P1.`);
+    if(!c.text)return fail(`Add the text for ${c.code}, or remove it.`);
+    if(seen.has(c.code))return fail(`${c.code} is there twice. Change or remove one.`);seen.add(c.code)}
+  if(!seen.size)return fail('Add at least one criterion.');
+  const old=S.list.find(a=>a.id===r.from);
+  const crit=sortCrit(r.crit.map(c=>{const o=old?.crit.find(x=>x.id===c.id);return!o?build(c):o.text===c.text?{...o,code:c.code}:{...build(c),id:o.id}}));
+  const a={id:old?.id||id(),title:r.title.trim()||'My assignment',due:r.due,about:old?old.about:r.about,hide:old?.hide,crit,final:old?.final||FINAL.map(text=>({id:id(),text,done:false}))};
+  if(old)S.list[S.list.indexOf(old)]=a;else S.list.unshift(a);
+  S.open=a.id;S.review=null;S.draft='';go('assignment');
+}
+function findStep(a,sid){for(const l of[...a.crit.map(c=>c.steps),a.final]){const i=l.findIndex(s=>s.id===sid);if(i>=0)return[l,i]}}
+const DO={
+  open(b){S.open=b.dataset.id;go('assignment')},home(){const back=S.review?.from;S.review=null;go(back?'assignment':'home')},
+  example(){startReview(EXAMPLE)},split(){if(!S.draft.trim())return fail('Paste the brief first, or upload the file.');startReview(S.draft)},
+  radd(){S.review.crit.push({code:'P'+(S.review.crit.filter(c=>c.code[0]==='P').length+1),text:''});draw();$(`#t-${S.review.crit.length-1}`).focus()},
+  rdel(b){S.review.crit.splice(+b.dataset.i,1);draw()},create,
+  edit(){const a=cur();S.review={from:a.id,title:a.title,due:a.due,crit:a.crit.map(({id,code,text,brief})=>({id,code,text,brief}))};go('review')},
+  del(){const a=cur(),i=S.list.indexOf(a);S.list.splice(i,1);go('home');toast('Assignment deleted',()=>{S.list.splice(i,0,a)})},
+  about(){const a=cur();a.hide=!a.hide;draw()},
+  tick(b){const[l,i]=findStep(cur(),b.dataset.id);l[i].done=true;draw()},
+  sdel(b){const[l,i]=findStep(cur(),b.dataset.id),[s]=l.splice(i,1);draw();toast('Task removed',()=>{l.splice(i,0,s)})},
+  undo(){undo?.();undo=null;$('#toast').hidden=true;draw()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)DO[b.dataset.do](b)});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+  if(t.id==='draft')S.draft=t.value;else if(d.r)S.review[d.r]=t.value;else if(d.c)S.review.crit[d.i][d.c]=t.value;else return;save()});
+document.addEventListener('submit',e=>{e.preventDefault();const k=e.target.dataset.add,i=e.target.querySelector('input'),v=i.value.trim();if(!v)return;const a=cur();(k==='final'?a.final:a.crit.find(c=>c.id===k).steps).push({id:id(),text:v,done:false});draw();document.getElementById(i.id).focus()});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.step){const[l,i]=findStep(cur(),t.dataset.step);l[i].done=t.checked;draw();return}
+  if(t.id==='file'&&t.files[0]){const f=t.files[0];t.value='';load(f)}
+});
+// A file can be dropped anywhere on the home page. On other pages a drop is ignored, so the browser does not leave the app.
+const hasFile=e=>[...e.dataTransfer?.types||[]].includes('Files');
+document.addEventListener('dragover',e=>{if(!hasFile(e))return;e.preventDefault();e.dataTransfer.dropEffect=S.view==='home'?'copy':'none';document.body.classList.toggle('drag',S.view==='home')});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drag')});
+document.addEventListener('drop',e=>{if(!hasFile(e))return;e.preventDefault();document.body.classList.remove('drag');const f=e.dataTransfer.files[0];if(f&&S.view==='home')load(f)});
+async function load(f){
+  fail('');$('.file').firstChild.data='Reading the file...';
+  try{const text=await readFile(f);if(text.replace(/\s/g,'').length<20)throw Error('empty');
+    if(S.view==='home')startReview(text)}
+  catch(x){$('.file')&&($('.file').firstChild.data='Upload PDF or Word file');fail(x.message==='type'?'Use a PDF, .docx or .txt file. If yours is an old .doc file, save it as .docx first.':x.message==='empty'?'No text found in this file. It may be a scan. Type or paste the criteria instead.':x.message==='lib'?'Reading PDF and Word files needs an internet connection. Connect and try again, or paste the text.':'This file could not be read. Paste the text of the brief instead.')}
+}
+const lib=(src)=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(Error('lib'))};document.head.append(s)});
+async function readFile(f){
+  const n=f.name.toLowerCase(),CDN='https://cdn.jsdelivr.net/npm/';
+  if(n.endsWith('.txt'))return f.text();
+  if(n.endsWith('.docx')){await lib(CDN+'mammoth@1.11.0/mammoth.browser.min.js');return(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+  if(!n.endsWith('.pdf'))throw Error('type');
+  await lib(CDN+'pdfjs-dist@3.11.174/build/pdf.min.js');await lib(CDN+'pdfjs-dist@3.11.174/build/pdf.worker.min.js');
+  const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;let out='';
+  for(let p=1;p<=pdf.numPages;p++){const c=await(await pdf.getPage(p)).getTextContent();out+=c.items.map(i=>i.str+(i.hasEOL?'\n':'')).join('')+'\n'}
+  return out;
+}
+function start(d){try{merge(JSON.parse(localStorage.getItem(KEY)))}catch{canSave=false}if(!canSave)merge(d);draw()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script></body></html>
